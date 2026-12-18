@@ -171,7 +171,11 @@ a:hover { text-decoration-thickness: 4px; }
   @supports (animation-timeline: view()) {
     .band:not(.hero) .ink::before,
     .band:not(.hero) .plate::before {
-      animation: encaixe-titulo linear both;
+      /* Propriedades separadas de propósito: com `animation:` abreviado, o minificador do build
+         funde animation-timeline dentro do atalho, e o navegador descarta a declaração inteira. */
+      animation-name: encaixe-titulo;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --faixa;
       /* O encaixe termina um pouco antes da faixa chegar ao topo, medido em distância de rolagem.
          Medir pela entrada da faixa falha quando ela é mais alta que a tela: presa no topo, ela nunca
