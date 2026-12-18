@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { dictionaries, homePath, locales } from '../i18n';
+const t = dictionaries.pt;
+---
+<Base locale="pt" title={t.notFound.title.replace('\n', ' ')} indexable={false}>
+  <section class="band">
+    <h1 class="ink" data-ink={t.notFound.title}>{t.notFound.title}</h1>
+    <ul>
+      {locales.map((l) => {
+        const { notFound, htmlLang } = dictionaries[l];
+        return <li lang={htmlLang}><p>{notFound.text}</p><a href={homePath(l)}>{notFound.back}</a></li>;
+      })}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  section { border-top: 0; }
+  ul { display: grid; gap: 1.5rem; margin-top: 3rem; }
+  a { font-weight: 700; }
+</style>

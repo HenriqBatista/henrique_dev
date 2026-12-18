@@ -1,0 +1,25 @@
+---
+import plate1 from '../assets/riso/retrato-tinta-1.webp';
+import plate2 from '../assets/riso/retrato-tinta-2.webp';
+
+const { label } = Astro.props as { label: string };
+---
+<div class="portrait" role="img" aria-label={label} style={`--chapa-1:url(${plate1.src});--chapa-2:url(${plate2.src})`}>
+  <div class="tinta-1"></div>
+  <div class="tinta-2"></div>
+</div>
+
+<style>
+  /* Ocupa o painel inteiro; o tamanho (--s) e a posição (--at) do retrato vêm de quem usa. */
+  .portrait { position: absolute; inset: 0; mix-blend-mode: multiply; }
+  .portrait div {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: multiply;
+    mask-repeat: no-repeat;
+    mask-size: var(--s) var(--s);
+    mask-position: var(--at);
+  }
+  .tinta-1 { background: var(--tinta-1); mask-image: var(--chapa-1); translate: calc(var(--s) * -0.012) calc(var(--s) * -0.007); }
+  .tinta-2 { background: var(--tinta-2); mask-image: var(--chapa-2); }
+</style>

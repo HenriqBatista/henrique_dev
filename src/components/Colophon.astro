@@ -1,0 +1,45 @@
+---
+import { dictionaries, homePath, locales, type Locale } from '../i18n';
+const { locale } = Astro.props as { locale: Locale };
+const t = dictionaries[locale];
+---
+<footer class="colophon">
+  <p>Henrique Batista</p>
+  <nav aria-label={t.nav.languages}>
+    {locales.map((l) => (
+      <a href={homePath(l)} hreflang={dictionaries[l].htmlLang} lang={dictionaries[l].htmlLang} aria-current={l === locale ? 'true' : undefined}>
+        <span aria-hidden="true">{l.toUpperCase()}</span>
+        <span class="sr-only">{dictionaries[l].languageName}</span>
+      </a>
+    ))}
+  </nav>
+  <a class="top" href="#">{t.contact.top}</a>
+</footer>
+
+<style>
+  /* Fecho da página: uma tira de papel com o fio verde. Fica fora do main, então a última faixa
+     solta do topo antes de o rodapé chegar. */
+  .colophon {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    padding: 1rem var(--gutter);
+    background: var(--papel);
+    border-top: var(--rule) solid var(--tinta-2);
+    font-weight: 700;
+  }
+  p { font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; }
+  nav { display: flex; }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration-color: transparent;
+  }
+  a:hover { text-decoration-color: var(--tinta-1); text-decoration-thickness: 4px; }
+  a[aria-current] { text-decoration-color: var(--tinta-2); text-decoration-thickness: 4px; }
+</style>

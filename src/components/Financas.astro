@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import External from './External.astro';
+import home from '../assets/projects/financas-inicio-mobile.png';
+import entry from '../assets/projects/financas-novo-lancamento-mobile.png';
+import list from '../assets/projects/financas-lancamentos-mobile.png';
+import { highlights } from '../data/projects';
+import type { Dictionary } from '../i18n';
+const { t } = Astro.props as { t: Dictionary };
+const p = t.financas;
+const screens = [[home, p.screens.home], [entry, p.screens.entry], [list, p.screens.list]] as const;
+---
+<section class="band financas">
+  <div class="copy">
+    <h2 class="ink" data-ink={p.name} lang="pt-BR">{p.name}</h2>
+    <p class="summary">{p.summary}</p>
+    <ul>{p.points.map((point) => <li>{point}</li>)}</ul>
+    <p class="tools">{highlights.financas.stack.join(', ')}</p>
+    <p class="status">{p.status}</p>
+    <div class="actions"><External class="button" href={highlights.financas.code} hint={t.contact.newTab}>{p.code}</External></div>
+  </div>
+  <div class="phones">
+    {screens.map(([src, alt]) => <div class="plate"><Image src={src} alt={alt} widths={[260, 400, 560, 780]} sizes="(max-width: 63.99rem) 44vw, 17vw" /></div>)}
+  </div>
+</section>
+
+<style>
+  .financas { --ground: var(--destaque); display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 54fr); gap: 5vw; }
+  /* O texto fica sempre acima das chapas, mesmo no meio do encaixe. */
+  .copy { position: relative; z-index: 1; display: grid; align-content: space-between; justify-items: start; gap: clamp(0.5rem, 1.6svh, 1.25rem); }
+  ul { display: grid; gap: 0.625rem; font-size: 1.0625rem; line-height: 1.38; }
+  .tools { font-weight: 700; }
+  .status { font-size: 1rem; line-height: 1.38; }
+  /* Sobre o fundo de destaque, a chapa multiplicada perde a cor. Aqui ela fica pura. */
+  .phones :global(.plate)::before { mix-blend-mode: normal; }
+  .phones { position: absolute; inset: 0 var(--gutter) 0 auto; width: 51vw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: start; }
+  .phones > :nth-child(1) { margin-top: 14svh; }
+  .phones > :nth-child(2) { margin-top: 26svh; }
+  .phones > :nth-child(3) { margin-top: 7svh; }
+
+  @media (max-width: 63.99rem) {
+    .financas { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-bottom: 0; }
+    .copy { max-width: 38rem; gap: 1.25rem; }
+    .phones { position: relative; inset: auto; width: auto; height: min(88vw, 34rem); overflow: clip; grid-template-columns: repeat(2, minmax(0, 16rem)); gap: 1.75rem; padding-top: 14px; }
+    .phones > :nth-child(1) { margin-top: 1rem; }
+    .phones > :nth-child(2) { margin-top: 4.5rem; }
+    .phones > :nth-child(3) { display: none; }
+  }
+</style>

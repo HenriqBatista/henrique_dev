@@ -1,0 +1,104 @@
+---
+import { dictionaries, homePath, locales, type Locale } from '../i18n';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = dictionaries[locale];
+const home = homePath(locale);
+---
+<header class="masthead">
+  <nav class="sections" aria-label={t.nav.label}>
+    <a href={`${home}#projetos`} data-sections="projetos dsa-dojo outros-projetos">{t.nav.projects}</a>
+    <a href={`${home}#experiencia`} data-sections="experiencia">{t.nav.experience}</a>
+    <a href={`${home}#contato`} data-sections="contato">{t.nav.contact}</a>
+  </nav>
+  <nav class="languages" aria-label={t.nav.languages}>
+    {locales.map((l) => (
+      <a href={homePath(l)} hreflang={dictionaries[l].htmlLang} lang={dictionaries[l].htmlLang} aria-current={l === locale ? 'true' : undefined}>
+        <span aria-hidden="true">{l.toUpperCase()}</span>
+        <span class="sr-only">{dictionaries[l].languageName}</span>
+      </a>
+    ))}
+  </nav>
+</header>
+
+<script>
+  const bands = [...document.querySelectorAll<HTMLElement>('.band')];
+  const anchors = [...document.querySelectorAll<HTMLElement>('.anchor')];
+
+  // Altura de cada faixa, para o empilhamento saber quando ela já foi lida até o fim.
+  const measure = new ResizeObserver((entries) => {
+    for (const { target } of entries) (target as HTMLElement).style.setProperty('--h', `${(target as HTMLElement).offsetHeight}px`);
+  });
+  bands.forEach((band) => measure.observe(band));
+  document.documentElement.classList.add('stack');
+
+  const currentAnchor = () => anchors.filter((a) => a.getBoundingClientRect().top <= innerHeight / 2).at(-1);
+
+  // Trocar de idioma mantém a pessoa na mesma seção.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.languages a')) {
+    link.addEventListener('click', () => {
+      link.hash = currentAnchor()?.id ?? '';
+    });
+  }
+
+  // O menu sublinha a seção que está na tela.
+  const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('.sections a')];
+  let pending = false;
+  const markSection = () => {
+    pending = false;
+    const id = currentAnchor()?.id;
+    for (const link of sectionLinks) {
+      if (id && link.dataset.sections?.split(' ').includes(id)) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(markSection); } }, { passive: true });
+  markSection();
+
+  // Com as faixas empilhadas, o foco do teclado pode cair numa faixa já coberta pela seguinte.
+  // Nesse caso a página volta até o começo da faixa que recebeu o foco.
+  document.addEventListener('focusin', (event) => {
+    const target = event.target as HTMLElement;
+    const index = bands.findIndex((band) => band.contains(target));
+    const next = bands[index + 1];
+    if (index < 0 || !next || getComputedStyle(next).position !== 'sticky') return;
+    if (next.getBoundingClientRect().top >= target.getBoundingClientRect().bottom) return;
+    const anchor = bands[index].previousElementSibling;
+    const top = anchor?.classList.contains('anchor') ? anchor.getBoundingClientRect().top + scrollY : 0;
+    // No quadro seguinte: o navegador ainda ajusta a rolagem depois deste evento.
+    requestAnimationFrame(() => scrollTo({ top: top - (document.querySelector<HTMLElement>('.masthead')?.offsetHeight ?? 0), behavior: 'instant' }));
+  });
+</script>
+
+<style>
+  .masthead {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--masthead);
+    padding-inline: var(--gutter);
+    background: var(--papel);
+    font-weight: 700;
+  }
+  nav { display: flex; gap: clamp(0.75rem, 2vw, 2rem); }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration-color: transparent;
+  }
+  a:hover { text-decoration-color: var(--tinta-1); text-decoration-thickness: 4px; }
+  /* O idioma atual leva a tinta de leitura: o coral não tem contraste para marcar estado. */
+  a[aria-current] { text-decoration-color: var(--tinta-2); text-decoration-thickness: 4px; }
+  .languages { gap: 0.25rem; }
+  .languages a { justify-content: center; min-width: 2.25rem; }
+  @media (max-width: 30rem) {
+    .masthead { font-size: 0.9375rem; }
+    nav { gap: 0.625rem; }
+    .languages { gap: 0; margin-right: -0.375rem; }
+    .languages a { min-width: 2.25rem; }
+  }
+</style>

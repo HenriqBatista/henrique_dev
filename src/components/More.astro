@@ -1,0 +1,33 @@
+---
+import External from './External.astro';
+import { contact, moreProjects } from '../data/projects';
+import type { Dictionary } from '../i18n';
+const { t } = Astro.props as { t: Dictionary };
+---
+<section class="band more">
+  <h2 class="ink" data-ink={t.more.title}>{t.more.title}</h2>
+  <ul>
+    {moreProjects.map((project) => (
+      <li>
+        <h3><External href={project.href} hint={t.contact.newTab}>{project.name}</External></h3>
+        <p>{t.more.items[project.key]}</p>
+      </li>
+    ))}
+  </ul>
+  <External class="button button--line" href={contact.github} hint={t.contact.newTab}>{t.more.all}</External>
+</section>
+
+<style>
+  .more { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; justify-items: start; gap: 2rem; }
+  ul { width: 100%; border-bottom: 3px solid; }
+  /* Nome e descrição lado a lado, centrados na linha. */
+  li { display: grid; grid-template-columns: 4fr 7.4fr; gap: 1rem 3vw; align-items: center; padding-block: clamp(1rem, 3.2svh, 2rem); border-top: 3px solid; }
+  li p { max-width: 40rem; }
+  h3 { font: 400 clamp(1.75rem, 3.6vw, 4rem) / 1 var(--display); letter-spacing: -0.03em; }
+  /* Área de toque de pelo menos 44px sem mudar o ritmo da linha. */
+  h3 :global(a) { display: inline-block; padding-block: 0.5rem; margin-block: -0.5rem; text-decoration-color: transparent; text-decoration-thickness: 0.08em; text-underline-offset: 0.12em; }
+  h3 :global(a:hover) { text-decoration-color: var(--tinta-1); }
+  @media (max-width: 47.99rem) {
+    li { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem; }
+  }
+</style>

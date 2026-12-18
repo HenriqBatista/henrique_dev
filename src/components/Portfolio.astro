@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Financas from './Financas.astro';
+import Dojo from './Dojo.astro';
+import More from './More.astro';
+import Experience from './Experience.astro';
+import Contact from './Contact.astro';
+import { dictionaries, type Locale } from '../i18n';
+const { locale } = Astro.props as { locale: Locale };
+const t = dictionaries[locale];
+---
+<Base locale={locale}>
+  <Hero t={t} />
+  <div class="anchor" id="projetos"></div>
+  <Financas t={t} />
+  <div class="anchor" id="dsa-dojo"></div>
+  <Dojo t={t} />
+  <div class="anchor" id="outros-projetos"></div>
+  <More t={t} />
+  <div class="anchor" id="experiencia"></div>
+  <Experience t={t} />
+  <div class="anchor" id="contato"></div>
+  <Contact t={t} />
+</Base>

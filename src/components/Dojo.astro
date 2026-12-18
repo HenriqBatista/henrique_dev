@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import External from './External.astro';
+import problem from '../assets/projects/dojo-tela-problema.png';
+import phone from '../assets/projects/dojo-celular.png';
+import { highlights } from '../data/projects';
+import type { Dictionary } from '../i18n';
+const { t } = Astro.props as { t: Dictionary };
+const p = t.dojo;
+---
+<section class="band dojo">
+  <div class="screens">
+    <div class="plate desk"><Image src={problem} alt={p.screens.problem} widths={[640, 960, 1280, 1800]} sizes="(max-width: 63.99rem) 92vw, 54vw" /></div>
+    <div class="plate phone"><Image src={phone} alt={p.screens.phone} widths={[260, 400, 560]} sizes="(max-width: 63.99rem) 34vw, 15vw" /></div>
+  </div>
+  <div class="copy">
+    <h2 class="ink" data-ink={p.name}>{p.name}</h2>
+    <p class="summary">{p.summary}</p>
+    <ul>{p.points.map((point) => <li>{point}</li>)}</ul>
+    <p class="tools">{highlights.dojo.stack.join(', ')}</p>
+    <p class="status">{p.status}</p>
+    <div class="actions">
+      <External class="button" href={highlights.dojo.demo} hint={t.contact.newTab}>{p.open}</External>
+      <External class="button button--line" href={highlights.dojo.code} hint={t.contact.newTab}>{p.code}</External>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dojo { --ground: var(--painel); display: grid; grid-template-columns: minmax(0, 53fr) minmax(0, 34fr); gap: 5vw; }
+  /* O texto fica sempre acima das chapas, mesmo no meio do encaixe. */
+  .copy { position: relative; z-index: 1; display: grid; align-content: space-between; justify-items: start; gap: clamp(0.5rem, 1.6svh, 1.25rem); }
+  .copy .ink { --size: clamp(2.75rem, min(8vw, 13svh), 10rem); }
+  ul { display: grid; gap: 0.625rem; font-size: 1.0625rem; line-height: 1.38; }
+  .tools { font-weight: 700; }
+  .status { font-size: 1rem; line-height: 1.38; }
+  .screens { position: relative; align-self: center; margin-left: calc(var(--gutter) * -1); }
+  .desk :global(img) { border-left: 0; }
+  /* Chapa verde no celular, para não se fundir à chapa coral da tela grande. */
+  .phone { --plate: var(--tinta-2); position: absolute; width: 18%; right: -2%; bottom: -8%; }
+
+  @media (max-width: 63.99rem) {
+    .dojo { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .copy { order: -1; max-width: 38rem; gap: 1.25rem; }
+    .copy .ink { --size: clamp(3.5rem, 19vw, 9rem); }
+    .screens { padding-bottom: 34vw; margin-right: 0.5rem; }
+    .phone { width: 33%; right: 2%; top: 38%; bottom: auto; }
+  }
+</style>

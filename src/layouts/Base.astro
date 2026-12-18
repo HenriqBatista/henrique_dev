@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import displayFont from '../fonts/dela-gothic-one-400-latin.woff2?url';
+import textFont from '../fonts/asap-latin.woff2?url';
+import flaws from '../assets/riso/falhas.webp';
+import tooth from '../assets/riso/papel.webp';
+import { dictionaries, locales, type Locale } from '../i18n';
+import Masthead from '../components/Masthead.astro';
+import Colophon from '../components/Colophon.astro';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  indexable?: boolean;
+}
+const { locale, title, indexable = true } = Astro.props;
+const t = dictionaries[locale];
+const pageTitle = title ?? t.meta.title;
+const url = getAbsoluteLocaleUrl(locale, '/');
+const image = new URL(`/og-${locale}.jpg`, Astro.site);
+---
+<!doctype html>
+<html lang={t.htmlLang} style={`--falhas:url(${flaws.src});--papel-grao:url(${tooth.src})`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="theme-color" content="#f4f1ea" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    {indexable ? (
+      <>
+        <link rel="canonical" href={url} />
+        {locales.map((l) => <link rel="alternate" hreflang={dictionaries[l].htmlLang} href={getAbsoluteLocaleUrl(l, '/')} />)}
+        <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en', '/')} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={t.meta.description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content={t.htmlLang.replace('-', '_')} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">{t.nav.skip}</a>
+    <Masthead locale={locale} />
+    <main id="conteudo" tabindex="-1"><slot /></main>
+    <Colophon locale={locale} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 20;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--tinta-2);
+    color: var(--papel);
+    font-weight: 700;
+    translate: 0 -200%;
+  }
+  .skip:focus { translate: 0 0; }
+  main:focus { outline: none; }
+</style>

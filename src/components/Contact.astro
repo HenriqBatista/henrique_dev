@@ -1,0 +1,86 @@
+---
+import External from './External.astro';
+import Portrait from './Portrait.astro';
+import { contact } from '../data/projects';
+import { cvUrl } from '../data/cv';
+import type { Dictionary } from '../i18n';
+const { t } = Astro.props as { t: Dictionary };
+const c = t.contact;
+const [user, domain] = contact.email.split('@');
+---
+<section class="band contact">
+  <div class="panel"><Portrait label={c.portrait} /></div>
+  <div class="copy">
+    <h2 class="ink" data-ink={c.title}>{c.title}</h2>
+    <p class="summary">{c.summary}</p>
+    <div class="mail">
+      <p>{c.email}</p>
+      <a href={`mailto:${contact.email}`}>{user}<wbr />@{domain}</a>
+      <p class="copy-row">
+        <button type="button" class="copy-email" data-email={contact.email} hidden>{c.copy}</button>
+        <span class="copied" role="status" data-text={c.copied} data-failed={c.copyFailed}></span>
+      </p>
+    </div>
+    <div class="actions">
+      <a class="button" href={`mailto:${contact.email}`}>{c.send}</a>
+      <External class="button button--line" href={contact.linkedin} hint={c.newTab}>LinkedIn</External>
+      <External class="button button--line" href={contact.github} hint={c.newTab}>GitHub</External>
+      {cvUrl && <a class="button button--line" href={cvUrl} download>{c.cv}</a>}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Sem cliente de e-mail configurado, o mailto não faz nada: copiar o endereço resolve.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.contact .copy-email')) {
+    if (!navigator.clipboard) continue;
+    const status = button.nextElementSibling as HTMLElement;
+    let timer = 0;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.email ?? '');
+        status.textContent = status.dataset.text ?? '';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => (status.textContent = ''), 3000);
+      } catch {
+        status.textContent = status.dataset.failed ?? '';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => (status.textContent = ''), 4000);
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 55fr); gap: 7vw; }
+  .panel { position: absolute; inset: 0 60% 0 0; overflow: hidden; background: var(--painel); --s: max(96vw, 160svh); --at: left 50% top calc(50% + 0.16 * var(--s)); }
+  .copy { grid-column: 2; display: grid; align-content: space-between; gap: 2rem; }
+  .copy .ink { --size: clamp(2.5rem, min(6.9vw, 15svh), 8rem); }
+  .mail p { font-weight: 700; }
+  /* Área de toque de pelo menos 44px sem mudar o ritmo do bloco. */
+  .mail a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; font-size: clamp(1.125rem, 2.5vw, 2.5rem); font-weight: 700; overflow-wrap: anywhere; }
+  .copy-row { display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+  .copy-email {
+    min-height: 2.75rem;
+    padding: 0.25rem 1rem;
+    border: 3px solid var(--tinta-2);
+    background: transparent;
+    color: var(--tinta-2);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .copy-email:hover { background: color-mix(in srgb, var(--tinta-1) 28%, transparent); }
+  .copy-email:active { background: color-mix(in srgb, var(--tinta-1) 45%, transparent); }
+  .copied { font-weight: 700; }
+  @media (max-width: 63.99rem) {
+    .contact { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 0; }
+    .panel { position: relative; inset: auto; height: 56vw; max-height: 24rem; margin-inline: calc(var(--gutter) * -1); }
+    .panel { --s: 150vw; }
+    .copy { grid-column: 1; }
+    .copy .ink { --size: clamp(2.5rem, 12.5vw, 7rem); }
+    .mail a { font-size: clamp(1.125rem, 5vw, 2rem); }
+  }
+</style>
